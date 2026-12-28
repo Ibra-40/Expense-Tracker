@@ -21,7 +21,7 @@ const totalDisplay = document.getElementById('totalDisplay');
 const countDisplay = document.getElementById('countDisplay');
 const categoryBreakdown = document.getElementById('categoryBreakdown');
 const clearBtn = document.getElementById('clearBtn');
-const exportBtn = document.getElementById('exportBtn');
+const totalExpense = document.getElementById('totalExpense');
 const state_tittle = document.getElementById('state-tittle');
 const addBt =document.getElementById('addBt') ; 
 const stateTittel = document.getElementById('state-tittle') ; 
@@ -29,6 +29,8 @@ const addMoney = document.getElementById('addMoney') ;
 const addBtTotallDispaly = document.getElementById('addBtTotallDispaly') ;
 const minBtTotallDispaly = document.getElementById('minBtTotallDispaly') ;
 const clearBtTotallDispaly = document.getElementById('clearBtTotallDispaly') ; 
+
+let currentExpenes = 0 ; 
 
 let payments = JSON.parse(localStorage.getItem('payments')) || [] ;
 let idCounter = payments.length ? Math.max(...payments.map(p => p.id)) + 1 : 0 ;
@@ -49,9 +51,12 @@ function renderPayment(payment) {
   const p = document.createElement('p');
   p.textContent = payment.descTion ;
   p.style.color = categoryColors[payment.categorys] ;
+  
+
 
   let del = document.createElement("button") ;
   del.textContent = " ❌" ;
+
 
   let info = document.createElement('button') ;
   info.textContent = 'ℹ️' ;
@@ -59,6 +64,14 @@ function renderPayment(payment) {
   let infoBox = document.createElement('span') ; // shows details 'inline'
 
   del.onclick = function () {
+    //Return amount
+    let returnAmount = 0 ;
+    let cureentAmountOfOperiton = Number(payment.amounts) ; 
+    let curentDisplay = Number(totalDisplay.innerHTML) ; 
+    returnAmount = curentDisplay+cureentAmountOfOperiton ; 
+    totalDisplay.innerHTML =returnAmount ;  
+    setBudget(returnAmount)  ;
+    //remove items 
     p.remove();
     payments = payments.filter(item => item.id !== payment.id) ; // remove just item
     localStorage.setItem('payments', JSON.stringify(payments)) ; // save updated array
@@ -119,21 +132,34 @@ window.addEventListener('DOMContentLoaded', function () {
   
 
 });
+//Return all Amount
+function returAllPayemnts(){
+  let returnAmounts = 0 ; 
+  payments.forEach(payments=>{
+    returnAmounts+=Number(payments.amounts);
+  });
 
-clearBtn.onclick = function clearAll() {
+  let currentTotal = Number(totalDisplay.innerHTML) ; 
+  currentTotal+=returnAmounts ; 
+
+  totalDisplay.innerHTML = currentTotal.toFixed(2) ;
+  setBudget(currentTotal)  ; 
   
+}
+//Clear all  
+clearBtn.onclick = function clearAll() {
+  returAllPayemnts() ;  
   document.getElementById('receiptList').replaceChildren();
   count = 0;
   payments = [];
   localStorage.removeItem('payments');
   countDisplay.innerHTML = '0 payments logged' ;
   stateTittel.innerHTML = 'Nothing logged yet add your first payment.';
+
+ 
 };
 
-
-
-
-// Operitons . 
+//Operitons . 
 function addTtoaAmount(){
    let convM = Number(addMoney.value) ; 
    totalDisplay.innerHTML = `${convM.toFixed(2)}`;
@@ -146,7 +172,7 @@ function subTotalAmount(){
   if(m>0){
     totalDisplay.innerHTML = m-1 ;//Add dicinmal 0.00  
   }  
-  setBudget(m)
+  setBudget(m) 
 };
 
 function clearAllTotalAmount(){
@@ -166,9 +192,26 @@ function events(){
   addItem() ; 
   statsOFDisplay() ; 
 }
-
-// Load saved totalBudget 
+//Load saved totalBudget 
 loadBudget();
+
+function calcTotalExpense(){
+  let hiden  = document.getElementById("totalExpense") ; //Complate this To hiden thwe iteam after showing 
+  
+  let text = document.createElement('p') ; 
+  let totalExpense = 0 ; 
+  payments.forEach(payments=>{
+     totalExpense+=Number(payments.amounts) ; 
+  }); 
+  console.log(totalExpense) ; 
+  text.textContent =totalExpense ; 
+  document.getElementById("totalExpense").appendChild(text) ; 
+  
+}
+totalExpense.onclick = calcTotalExpense ; 
+
+
+
 
 addBtTotallDispaly.onclick = addTtoaAmount ; 
 minBtTotallDispaly.onclick = subTotalAmount ; 
@@ -176,5 +219,6 @@ clearBtTotallDispaly.onclick = clearAllTotalAmount ;
 addBt.onclick = events;
 
  
-  // date to today
+  //date to today
 dateInput.valueAsDate = new Date();
+
